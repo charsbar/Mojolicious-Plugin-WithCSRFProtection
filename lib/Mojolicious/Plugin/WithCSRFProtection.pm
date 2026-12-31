@@ -6,7 +6,7 @@ use Mojo::Base 'Mojolicious::Plugin';
 use Mojo::Util ();
 use Mojolicious::Routes::Match;
 
-our $VERSION = '1.03';
+our $VERSION = '1.04';
 
 sub register {
     my ( $self, $app ) = @_;

@@ -73,7 +73,7 @@
          "web" : "https://github.com/charsbar/Mojolicious-Plugin-WithCSRFProtection"
       }
    },
-   "version" : "1.03",
+   "version" : "1.04",
    "x_contributors" : [
       "Greg Oschwald <goschwald@maxmind.com>",
       "Kenichi Ishigaki <ishigaki@cpan.org>"
