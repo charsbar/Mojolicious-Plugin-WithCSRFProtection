@@ -7,8 +7,6 @@ on:
     tags-ignore:
       - '*'
   pull_request:
-  schedule:
-    - cron:  '30 8 * * 0'
 
 jobs:
   perl:
@@ -27,7 +25,7 @@ jobs:
       image: perl:latest
 
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v7
       - name: perl -V
         run: perl -V
       - name: install Mojolicious
