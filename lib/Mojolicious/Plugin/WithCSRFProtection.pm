@@ -3,6 +3,7 @@ package Mojolicious::Plugin::WithCSRFProtection;
 # ABSTRACT: Mojolicious plugin providing CSRF protection at the routing level
 
 use Mojo::Base 'Mojolicious::Plugin';
+use Mojo::Util ();
 
 our $VERSION = '1.03';
 
@@ -35,7 +36,9 @@ sub register {
                 my $csrf = $c->req->headers->header('X-CSRF-Token')
                     || $c->param('csrf_token');
 
-                unless ( $csrf && $csrf eq $c->csrf_token ) {
+                unless ( $csrf
+                    && Mojo::Util::secure_compare( $csrf, $c->csrf_token ) )
+                {
                     $c->reply->bad_csrf unless $c->stash->{'mojo.finished'};
                     return;
                 }
