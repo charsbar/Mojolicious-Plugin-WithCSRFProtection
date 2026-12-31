@@ -82,7 +82,7 @@ C<with_csrf_protection>) that can be used to protect against cross site request
 forgery.
 
 Adding the condition to the route checks a valid CSRF token was passed, either
-in the C<X-CSRF-Token> HTTP header or in the C<crsf_token> parameter.
+in the C<X-CSRF-Token> HTTP header or in the C<csrf_token> parameter.
 
 Failing the CSRF check causes a 403 error and the C<bad_csrf> template to be
 rendered, or if no such template is found a simple error string to be
@@ -171,7 +171,7 @@ It's possible to configure jQuery to add additional headers on each request:
    <script>
       $.ajaxSetup({ headers:
    %  use Mojo::JSON qw( to_json );
-   %= to_json({ 'X-CSRF-Token' => $c->crsf_token })
+   %= to_json({ 'X-CSRF-Token' => $c->csrf_token })
       });
    </script>
 
