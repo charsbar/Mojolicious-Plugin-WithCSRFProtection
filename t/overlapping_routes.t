@@ -37,13 +37,14 @@ post '/action' => ( with_csrf_protection => 1 ) => action('protected');
 app->routes->any('/nested')->with_csrf_protection->post('/action')
     ->to( cb => action('protected') );
 
-# A websocket route
+# A websocket and a normal route sharing a path
 websocket '/shared' => ( with_csrf_protection => 1 ) => sub {
     my ($c) = @_;
     push @ran, 'websocket';
     $c->on( message => sub { } );
     $c->send('connected');
 };
+get '/shared' => action('plain');
 
 # An embedded application, which doesn't run the hooks of the outer one
 post '/embedded/action' => ( with_csrf_protection => 1 ) =>
@@ -91,6 +92,11 @@ is_deeply( \@ran, [ 'under', 'fallback' ], 'fallback ran for GET' );
 $t->post_ok('/embedded/action?csrf_token=wrong')->status_is(403);
 $t->get_ok('/embedded/action')->status_is(200)->content_is('embedded');
 is_deeply( \@ran, ['embedded'], 'embedded application ran for GET' );
+
+# A normal request is not checked by a websocket route
+@ran = ();
+$t->get_ok('/shared')->status_is(200)->content_is('plain');
+is_deeply( \@ran, ['plain'], 'plain route ran' );
 
 @ran = ();
 my $tx = $t->ua->build_websocket_tx('/shared');

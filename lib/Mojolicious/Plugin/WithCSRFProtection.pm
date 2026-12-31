@@ -27,6 +27,10 @@ sub register {
         with_csrf_protection => sub {
             my ( $route, $c ) = @_;
 
+            # Conditions are checked before Mojolicious skips websocket routes
+            # for normal requests, so leave those requests to other routes.
+            return if $route->is_websocket && !$c->tx->is_websocket;
+
             if ( $Mojolicious::VERSION >= 9.48 ) {
                 if ( $c->validation->csrf_protect->has_error('csrf_token') ) {
                     return _reject($c);
