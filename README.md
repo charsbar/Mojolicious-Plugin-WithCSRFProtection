@@ -18,6 +18,14 @@ forgery.
 Adding the condition to the route checks a valid CSRF token was passed, either
 in the `X-CSRF-Token` HTTP header or in the `csrf_token` parameter.
 
+Which token is used depends on the version of Mojolicious. Since 9.48, the
+`csrf_token` parameter takes precedence over the header, so a wrong or empty
+parameter fails the check even if the header is valid, and so does passing the
+parameter more than once (for example in both the query and the form). With
+older versions, the header takes precedence. Always get the token from the
+`csrf_token` helper, not from the session: since 9.48, the helper returns a
+masked token, and the raw value in the session is not accepted.
+
 Failing the CSRF check causes a 403 error and the `bad_csrf` template to be
 rendered, or if no such template is found a simple error string to be
 output. This behavior is unlike most conditions that can be applied to
