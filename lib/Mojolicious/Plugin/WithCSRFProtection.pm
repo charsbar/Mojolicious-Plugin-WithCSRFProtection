@@ -171,7 +171,7 @@ It's possible to configure jQuery to add additional headers on each request:
    <script>
       $.ajaxSetup({ headers:
    %  use Mojo::JSON qw( to_json );
-   %= to_json({ 'X-CSRF-Token' => $c->csrf_token })
+   %== to_json({ 'X-CSRF-Token' => $c->csrf_token })
       });
    </script>
 
