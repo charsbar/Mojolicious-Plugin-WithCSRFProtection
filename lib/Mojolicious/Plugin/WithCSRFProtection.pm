@@ -4,6 +4,7 @@ package Mojolicious::Plugin::WithCSRFProtection;
 
 use Mojo::Base 'Mojolicious::Plugin';
 use Mojo::Util ();
+use Mojolicious::Routes::Match;
 
 our $VERSION = '1.03';
 
@@ -28,8 +29,7 @@ sub register {
 
             if ( $Mojolicious::VERSION >= 9.48 ) {
                 if ( $c->validation->csrf_protect->has_error('csrf_token') ) {
-                    $c->reply->bad_csrf unless $c->stash->{'mojo.finished'};
-                    return;
+                    return _reject($c);
                 }
             }
             else {
@@ -39,8 +39,7 @@ sub register {
                 unless ( $csrf
                     && Mojo::Util::secure_compare( $csrf, $c->csrf_token ) )
                 {
-                    $c->reply->bad_csrf unless $c->stash->{'mojo.finished'};
-                    return;
+                    return _reject($c);
                 }
             }
 
@@ -59,6 +58,19 @@ sub register {
             }
         }
     );
+
+    return;
+}
+
+sub _reject {
+    my ($c) = @_;
+
+    $c->reply->bad_csrf unless $c->stash->{'mojo.finished'};
+
+    # A failed condition only makes Mojolicious try the remaining routes, and
+    # one of them may match too. Replace the match object, so that whatever is
+    # found from here on is not dispatched to.
+    $c->match( Mojolicious::Routes::Match->new( root => $c->app->routes ) );
 
     return;
 }
